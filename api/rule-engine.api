@@ -106,17 +106,23 @@ public final class org/hisp/dhis/rules/api/RuleEngine$Companion {
 
 public final class org/hisp/dhis/rules/api/RuleEngineContext {
 	public fun <init> (Ljava/util/List;Ljava/util/List;Lorg/hisp/dhis/rules/api/RuleSupplementaryData;Ljava/util/Map;Lorg/hisp/dhis/rules/models/TriggerEnvironment;)V
-	public synthetic fun <init> (Ljava/util/List;Ljava/util/List;Lorg/hisp/dhis/rules/api/RuleSupplementaryData;Ljava/util/Map;Lorg/hisp/dhis/rules/models/TriggerEnvironment;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Ljava/util/List;Ljava/util/List;Lorg/hisp/dhis/rules/api/RuleSupplementaryData;Ljava/util/Map;Lorg/hisp/dhis/rules/models/TriggerEnvironment;Z)V
+	public synthetic fun <init> (Ljava/util/List;Ljava/util/List;Lorg/hisp/dhis/rules/api/RuleSupplementaryData;Ljava/util/Map;Lorg/hisp/dhis/rules/models/TriggerEnvironment;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Ljava/util/List;Ljava/util/List;Lorg/hisp/dhis/rules/api/RuleSupplementaryData;Lorg/hisp/dhis/rules/models/TriggerEnvironment;)V
+	public fun <init> (Ljava/util/List;Ljava/util/List;Lorg/hisp/dhis/rules/models/TriggerEnvironment;)V
+	public fun <init> (Ljava/util/List;Lorg/hisp/dhis/rules/models/TriggerEnvironment;)V
 	public final fun component1 ()Ljava/util/List;
 	public final fun component2 ()Ljava/util/List;
 	public final fun component3 ()Lorg/hisp/dhis/rules/api/RuleSupplementaryData;
 	public final fun component4 ()Ljava/util/Map;
 	public final fun component5 ()Lorg/hisp/dhis/rules/models/TriggerEnvironment;
-	public final fun copy (Ljava/util/List;Ljava/util/List;Lorg/hisp/dhis/rules/api/RuleSupplementaryData;Ljava/util/Map;Lorg/hisp/dhis/rules/models/TriggerEnvironment;)Lorg/hisp/dhis/rules/api/RuleEngineContext;
-	public static synthetic fun copy$default (Lorg/hisp/dhis/rules/api/RuleEngineContext;Ljava/util/List;Ljava/util/List;Lorg/hisp/dhis/rules/api/RuleSupplementaryData;Ljava/util/Map;Lorg/hisp/dhis/rules/models/TriggerEnvironment;ILjava/lang/Object;)Lorg/hisp/dhis/rules/api/RuleEngineContext;
+	public final fun component6 ()Z
+	public final fun copy (Ljava/util/List;Ljava/util/List;Lorg/hisp/dhis/rules/api/RuleSupplementaryData;Ljava/util/Map;Lorg/hisp/dhis/rules/models/TriggerEnvironment;Z)Lorg/hisp/dhis/rules/api/RuleEngineContext;
+	public static synthetic fun copy$default (Lorg/hisp/dhis/rules/api/RuleEngineContext;Ljava/util/List;Ljava/util/List;Lorg/hisp/dhis/rules/api/RuleSupplementaryData;Ljava/util/Map;Lorg/hisp/dhis/rules/models/TriggerEnvironment;ZILjava/lang/Object;)Lorg/hisp/dhis/rules/api/RuleEngineContext;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getConstantsValues ()Ljava/util/Map;
 	public final fun getEnvironment ()Lorg/hisp/dhis/rules/models/TriggerEnvironment;
+	public final fun getIncludeErrorEffects ()Z
 	public final fun getRuleSupplementaryData ()Lorg/hisp/dhis/rules/api/RuleSupplementaryData;
 	public final fun getRuleVariables ()Ljava/util/List;
 	public final fun getRules ()Ljava/util/List;
@@ -279,15 +285,19 @@ public final class org/hisp/dhis/rules/models/RuleDataValueHistory {
 }
 
 public final class org/hisp/dhis/rules/models/RuleEffect {
+	public fun <init> (Ljava/lang/String;Lorg/hisp/dhis/rules/models/RuleAction;)V
 	public fun <init> (Ljava/lang/String;Lorg/hisp/dhis/rules/models/RuleAction;Ljava/lang/String;)V
-	public synthetic fun <init> (Ljava/lang/String;Lorg/hisp/dhis/rules/models/RuleAction;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Ljava/lang/String;Lorg/hisp/dhis/rules/models/RuleAction;Ljava/lang/String;Lorg/hisp/dhis/rules/models/RuleEvaluationError;)V
+	public synthetic fun <init> (Ljava/lang/String;Lorg/hisp/dhis/rules/models/RuleAction;Ljava/lang/String;Lorg/hisp/dhis/rules/models/RuleEvaluationError;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1 ()Ljava/lang/String;
 	public final fun component2 ()Lorg/hisp/dhis/rules/models/RuleAction;
 	public final fun component3 ()Ljava/lang/String;
-	public final fun copy (Ljava/lang/String;Lorg/hisp/dhis/rules/models/RuleAction;Ljava/lang/String;)Lorg/hisp/dhis/rules/models/RuleEffect;
-	public static synthetic fun copy$default (Lorg/hisp/dhis/rules/models/RuleEffect;Ljava/lang/String;Lorg/hisp/dhis/rules/models/RuleAction;Ljava/lang/String;ILjava/lang/Object;)Lorg/hisp/dhis/rules/models/RuleEffect;
+	public final fun component4 ()Lorg/hisp/dhis/rules/models/RuleEvaluationError;
+	public final fun copy (Ljava/lang/String;Lorg/hisp/dhis/rules/models/RuleAction;Ljava/lang/String;Lorg/hisp/dhis/rules/models/RuleEvaluationError;)Lorg/hisp/dhis/rules/models/RuleEffect;
+	public static synthetic fun copy$default (Lorg/hisp/dhis/rules/models/RuleEffect;Ljava/lang/String;Lorg/hisp/dhis/rules/models/RuleAction;Ljava/lang/String;Lorg/hisp/dhis/rules/models/RuleEvaluationError;ILjava/lang/Object;)Lorg/hisp/dhis/rules/models/RuleEffect;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getData ()Ljava/lang/String;
+	public final fun getError ()Lorg/hisp/dhis/rules/models/RuleEvaluationError;
 	public final fun getRuleAction ()Lorg/hisp/dhis/rules/models/RuleAction;
 	public final fun getRuleId ()Ljava/lang/String;
 	public fun hashCode ()I
@@ -347,6 +357,46 @@ public final class org/hisp/dhis/rules/models/RuleEnrollmentStatus : java/lang/E
 	public static fun getEntries ()Lkotlin/enums/EnumEntries;
 	public static fun valueOf (Ljava/lang/String;)Lorg/hisp/dhis/rules/models/RuleEnrollmentStatus;
 	public static fun values ()[Lorg/hisp/dhis/rules/models/RuleEnrollmentStatus;
+}
+
+public final class org/hisp/dhis/rules/models/RuleErrorKind : java/lang/Enum {
+	public static final field CONFIGURATION Lorg/hisp/dhis/rules/models/RuleErrorKind;
+	public static final field EXPRESSION Lorg/hisp/dhis/rules/models/RuleErrorKind;
+	public static final field INVALID_ARGUMENT Lorg/hisp/dhis/rules/models/RuleErrorKind;
+	public static final field UNEXPECTED Lorg/hisp/dhis/rules/models/RuleErrorKind;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lorg/hisp/dhis/rules/models/RuleErrorKind;
+	public static fun values ()[Lorg/hisp/dhis/rules/models/RuleErrorKind;
+}
+
+public final class org/hisp/dhis/rules/models/RuleErrorSource : java/lang/Enum {
+	public static final field ACTION Lorg/hisp/dhis/rules/models/RuleErrorSource;
+	public static final field RULE_CONDITION Lorg/hisp/dhis/rules/models/RuleErrorSource;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lorg/hisp/dhis/rules/models/RuleErrorSource;
+	public static fun values ()[Lorg/hisp/dhis/rules/models/RuleErrorSource;
+}
+
+public final class org/hisp/dhis/rules/models/RuleEvaluationError {
+	public fun <init> (Lorg/hisp/dhis/rules/models/RuleErrorSource;Lorg/hisp/dhis/rules/models/RuleErrorKind;Ljava/lang/String;Lorg/hisp/dhis/rules/models/RuleAction;Ljava/lang/String;Ljava/util/List;)V
+	public synthetic fun <init> (Lorg/hisp/dhis/rules/models/RuleErrorSource;Lorg/hisp/dhis/rules/models/RuleErrorKind;Ljava/lang/String;Lorg/hisp/dhis/rules/models/RuleAction;Ljava/lang/String;Ljava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lorg/hisp/dhis/rules/models/RuleErrorSource;
+	public final fun component2 ()Lorg/hisp/dhis/rules/models/RuleErrorKind;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Lorg/hisp/dhis/rules/models/RuleAction;
+	public final fun component5 ()Ljava/lang/String;
+	public final fun component6 ()Ljava/util/List;
+	public final fun copy (Lorg/hisp/dhis/rules/models/RuleErrorSource;Lorg/hisp/dhis/rules/models/RuleErrorKind;Ljava/lang/String;Lorg/hisp/dhis/rules/models/RuleAction;Ljava/lang/String;Ljava/util/List;)Lorg/hisp/dhis/rules/models/RuleEvaluationError;
+	public static synthetic fun copy$default (Lorg/hisp/dhis/rules/models/RuleEvaluationError;Lorg/hisp/dhis/rules/models/RuleErrorSource;Lorg/hisp/dhis/rules/models/RuleErrorKind;Ljava/lang/String;Lorg/hisp/dhis/rules/models/RuleAction;Ljava/lang/String;Ljava/util/List;ILjava/lang/Object;)Lorg/hisp/dhis/rules/models/RuleEvaluationError;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getExpression ()Ljava/lang/String;
+	public final fun getFailedAction ()Lorg/hisp/dhis/rules/models/RuleAction;
+	public final fun getIssues ()Ljava/util/List;
+	public final fun getKind ()Lorg/hisp/dhis/rules/models/RuleErrorKind;
+	public final fun getMessage ()Ljava/lang/String;
+	public final fun getSource ()Lorg/hisp/dhis/rules/models/RuleErrorSource;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
 }
 
 public final class org/hisp/dhis/rules/models/RuleEvent : java/lang/Comparable {

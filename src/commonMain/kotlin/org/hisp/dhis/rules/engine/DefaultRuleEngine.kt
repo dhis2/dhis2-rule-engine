@@ -36,6 +36,7 @@ internal class DefaultRuleEngine : RuleEngine {
             RuleConditionEvaluator.convertSupplementaryData(executionContext.ruleSupplementaryData),
             filterRules(executionContext.rules, target).sorted(),
             AttributeType.DATA_ELEMENT,
+            executionContext.includeErrorEffects,
         )
     }
 
@@ -59,6 +60,7 @@ internal class DefaultRuleEngine : RuleEngine {
             RuleConditionEvaluator.convertSupplementaryData(executionContext.ruleSupplementaryData),
             filterRules(executionContext.rules).sorted(),
             AttributeType.TRACKED_ENTITY_ATTRIBUTE,
+            executionContext.includeErrorEffects,
         )
     }
 

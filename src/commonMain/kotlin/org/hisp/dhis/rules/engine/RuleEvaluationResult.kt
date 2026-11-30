@@ -3,7 +3,13 @@ package org.hisp.dhis.rules.engine
 import org.hisp.dhis.rules.models.Rule
 import org.hisp.dhis.rules.models.RuleAction
 import org.hisp.dhis.rules.models.RuleEffect
+import org.hisp.dhis.rules.models.RuleEvaluationError
 
+/**
+ * @property ruleEffects the effects of the rule's actions in action order, including the error
+ * effects of actions that failed
+ * @property error true if the rule condition failed, in which case [ruleEffects] only holds its error effect
+ */
 internal data class RuleEvaluationResult(
     val rule: Rule,
     val ruleEffects: List<RuleEffect>,
@@ -20,17 +26,16 @@ internal data class RuleEvaluationResult(
 
         fun errorRule(
             rule: Rule,
-            errorMessage: String,
-        ): RuleEvaluationResult {
-            val effects =
-                listOf(
-                    RuleEffect(
-                        rule.uid,
-                        RuleAction(errorMessage, RuleAction.ERROR),
-                        errorMessage,
-                    ),
-                )
-            return RuleEvaluationResult(rule, effects, false, true)
-        }
+            error: RuleEvaluationError,
+        ): RuleEvaluationResult = RuleEvaluationResult(rule, listOf(errorEffect(rule, error)), false, true)
+
+        /**
+         * Builds the [RuleAction.ERROR] effect for the error. The message is kept as the action
+         * data and the effect data, so consumers that only know about ERROR effects keep working.
+         */
+        fun errorEffect(
+            rule: Rule,
+            error: RuleEvaluationError,
+        ): RuleEffect = RuleEffect(rule.uid, RuleAction(error.message, RuleAction.ERROR), error.message, error)
     }
 }
