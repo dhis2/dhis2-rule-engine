@@ -10,8 +10,9 @@ on:
 
 jobs:
   api-docs:
-    uses: dhis2/workflows/.github/workflows/publish-dokka-to-github-pages.yml@a0b4d50d9606c734b785451774a325846931f1ee
+    uses: dhis2/workflows/.github/workflows/publish-dokka-to-github-pages.yml@abb6e4dae9299c1d2226a22f3eca1568ae20363b
     with:
       java_version: 21
+      dokka_version: 2
       gradle_args: "-PremoveSnapshotSuffix"
       output_folder: "api"
