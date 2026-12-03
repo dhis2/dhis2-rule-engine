@@ -49,18 +49,18 @@ public final class org/hisp/dhis/rules/api/DataItem {
 }
 
 public final class org/hisp/dhis/rules/api/EnvironmentVariable {
-	public fun <init> (Ljava/lang/String;Lorg/hisp/dhis/rules/api/ItemValueType;)V
-	public fun <init> (Ljava/lang/String;Lorg/hisp/dhis/rules/api/ItemValueType;Z)V
-	public synthetic fun <init> (Ljava/lang/String;Lorg/hisp/dhis/rules/api/ItemValueType;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Ljava/lang/String;Lorg/hisp/dhis/rules/api/ExpressionValueType;)V
+	public fun <init> (Ljava/lang/String;Lorg/hisp/dhis/rules/api/ExpressionValueType;Z)V
+	public synthetic fun <init> (Ljava/lang/String;Lorg/hisp/dhis/rules/api/ExpressionValueType;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1 ()Ljava/lang/String;
-	public final fun component2 ()Lorg/hisp/dhis/rules/api/ItemValueType;
+	public final fun component2 ()Lorg/hisp/dhis/rules/api/ExpressionValueType;
 	public final fun component3 ()Z
-	public final fun copy (Ljava/lang/String;Lorg/hisp/dhis/rules/api/ItemValueType;Z)Lorg/hisp/dhis/rules/api/EnvironmentVariable;
-	public static synthetic fun copy$default (Lorg/hisp/dhis/rules/api/EnvironmentVariable;Ljava/lang/String;Lorg/hisp/dhis/rules/api/ItemValueType;ZILjava/lang/Object;)Lorg/hisp/dhis/rules/api/EnvironmentVariable;
+	public final fun copy (Ljava/lang/String;Lorg/hisp/dhis/rules/api/ExpressionValueType;Z)Lorg/hisp/dhis/rules/api/EnvironmentVariable;
+	public static synthetic fun copy$default (Lorg/hisp/dhis/rules/api/EnvironmentVariable;Ljava/lang/String;Lorg/hisp/dhis/rules/api/ExpressionValueType;ZILjava/lang/Object;)Lorg/hisp/dhis/rules/api/EnvironmentVariable;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getAvailableForSingleEvents ()Z
 	public final fun getName ()Ljava/lang/String;
-	public final fun getValueType ()Lorg/hisp/dhis/rules/api/ItemValueType;
+	public final fun getValueType ()Lorg/hisp/dhis/rules/api/ExpressionValueType;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
 }
@@ -173,7 +173,7 @@ public abstract interface class org/hisp/dhis/rules/api/RuleEngine {
 	public abstract fun evaluate (Lorg/hisp/dhis/rules/models/RuleEnrollment;Ljava/util/List;Lorg/hisp/dhis/rules/api/RuleEngineContext;)Ljava/util/List;
 	public abstract fun evaluate (Lorg/hisp/dhis/rules/models/RuleEvent;Lorg/hisp/dhis/rules/models/RuleEnrollment;Ljava/util/List;Lorg/hisp/dhis/rules/api/RuleEngineContext;)Ljava/util/List;
 	public abstract fun evaluateAll (Lorg/hisp/dhis/rules/models/RuleEnrollment;Ljava/util/List;Lorg/hisp/dhis/rules/api/RuleEngineContext;)Ljava/util/List;
-	public abstract fun getExpressionSyntax ()Lorg/hisp/dhis/rules/api/RuleExpressionSyntax;
+	public fun getExpressionSyntax ()Lorg/hisp/dhis/rules/api/RuleExpressionSyntax;
 	public static fun getInstance ()Lorg/hisp/dhis/rules/api/RuleEngine;
 	public abstract fun order (Ljava/util/List;)Ljava/util/List;
 	public abstract fun validate (Ljava/lang/String;Ljava/util/Map;)Lorg/hisp/dhis/rules/models/RuleValidationResult;
@@ -182,6 +182,10 @@ public abstract interface class org/hisp/dhis/rules/api/RuleEngine {
 
 public final class org/hisp/dhis/rules/api/RuleEngine$Companion {
 	public final fun getInstance ()Lorg/hisp/dhis/rules/api/RuleEngine;
+}
+
+public final class org/hisp/dhis/rules/api/RuleEngine$DefaultImpls {
+	public static fun getExpressionSyntax (Lorg/hisp/dhis/rules/api/RuleEngine;)Lorg/hisp/dhis/rules/api/RuleExpressionSyntax;
 }
 
 public final class org/hisp/dhis/rules/api/RuleEngineContext {

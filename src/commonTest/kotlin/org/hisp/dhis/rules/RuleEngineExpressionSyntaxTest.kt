@@ -1,11 +1,16 @@
 package org.hisp.dhis.rules
 
-import org.hisp.dhis.rules.api.EnvironmentVariable
-import org.hisp.dhis.rules.api.EnvironmentVariables
 import org.hisp.dhis.rules.api.ExpressionFunctionParameter
 import org.hisp.dhis.rules.api.ExpressionValueType
-import org.hisp.dhis.rules.api.ItemValueType
 import org.hisp.dhis.rules.api.RuleEngine
+import org.hisp.dhis.rules.engine.RuleVariableValueMapBuilder
+import org.hisp.dhis.rules.models.RuleEnrollment
+import org.hisp.dhis.rules.models.RuleEnrollmentStatus
+import org.hisp.dhis.rules.models.RuleEvent
+import org.hisp.dhis.rules.models.RuleEventStatus
+import org.hisp.dhis.rules.models.RuleInstant
+import org.hisp.dhis.rules.models.RuleLocalDate
+import org.hisp.dhis.rules.models.TriggerEnvironment
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -79,14 +84,77 @@ class RuleEngineExpressionSyntaxTest {
     }
 
     @Test
-    fun shouldExposeEnvironmentVariables() {
-        val variables = syntax.environmentVariables
+    fun shouldExposeEnvironmentVariablesWithTheirTypes() {
+        assertEquals(
+            mapOf(
+                "completed_date" to ExpressionValueType.DATE,
+                "current_date" to ExpressionValueType.DATE,
+                "event_date" to ExpressionValueType.DATE,
+                "incident_date" to ExpressionValueType.DATE,
+                "enrollment_date" to ExpressionValueType.DATE,
+                "due_date" to ExpressionValueType.DATE,
+                "event_count" to ExpressionValueType.NUMBER,
+                "tei_count" to ExpressionValueType.NUMBER,
+                "enrollment_count" to ExpressionValueType.NUMBER,
+                "event_id" to ExpressionValueType.STRING,
+                "program_stage_id" to ExpressionValueType.STRING,
+                "enrollment_id" to ExpressionValueType.STRING,
+                "enrollment_status" to ExpressionValueType.STRING,
+                "event_status" to ExpressionValueType.STRING,
+                "org_unit" to ExpressionValueType.STRING,
+                "orgunit_code" to ExpressionValueType.STRING,
+                "environment" to ExpressionValueType.STRING,
+                "program_name" to ExpressionValueType.STRING,
+                "program_stage_name" to ExpressionValueType.STRING,
+            ),
+            syntax.environmentVariables.associate { it.name to it.valueType },
+        )
+    }
 
-        assertEquals(EnvironmentVariables.ALL.size, variables.size)
-        assertTrue(variables.contains(EnvironmentVariable("current_date", ItemValueType.DATE)))
-        assertTrue(variables.contains(EnvironmentVariable("event_count", ItemValueType.NUMBER)))
-        assertTrue(variables.contains(EnvironmentVariable("org_unit", ItemValueType.TEXT)))
-        assertTrue(variables.contains(EnvironmentVariable("program_name", ItemValueType.TEXT)))
+    @Test
+    fun environmentVariableTypesShouldMatchTheValuesAssignedAtRuntime() {
+        val enrollment =
+            RuleEnrollment(
+                enrollment = "enrollmentUid",
+                programName = "program",
+                incidentDate = RuleLocalDate.parse("2024-01-01"),
+                enrollmentDate = RuleLocalDate.parse("2024-01-01"),
+                status = RuleEnrollmentStatus.ACTIVE,
+                organisationUnit = "orgUnitUid",
+                organisationUnitCode = "orgUnitCode",
+                attributeValues = emptyList(),
+            )
+        val event =
+            RuleEvent(
+                event = "eventUid",
+                programStage = "programStageUid",
+                programStageName = "stage",
+                status = RuleEventStatus.ACTIVE,
+                eventDate = RuleLocalDate.parse("2024-01-02"),
+                createdDate = RuleInstant.parse("2024-01-02T00:00:00Z"),
+                createdAtClientDate = null,
+                dueDate = RuleLocalDate.parse("2024-01-02"),
+                completedDate = RuleLocalDate.parse("2024-01-02"),
+                organisationUnit = "orgUnitUid",
+                organisationUnitCode = "orgUnitCode",
+                dataValues = emptyList(),
+            )
+        val valueMap =
+            RuleVariableValueMapBuilder().build(
+                allConstantValues = emptyMap(),
+                ruleVariables = emptyList(),
+                ruleEvents = setOf(event),
+                ruleEnrollment = enrollment,
+                ruleEvent = event,
+                environment = TriggerEnvironment.SERVER,
+            )
+
+        val expected = syntax.environmentVariables.associate { it.name to it.valueType }
+        val actual =
+            expected.keys.associateWith { name ->
+                ExpressionValueType.from(assertNotNull(valueMap[name], "No runtime value for V{$name}").valueType)
+            }
+        assertEquals(expected, actual)
     }
 
     @Test
