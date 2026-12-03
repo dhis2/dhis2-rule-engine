@@ -9,7 +9,6 @@ import org.hisp.dhis.lib.expression.ast.BinaryOperator
 import org.hisp.dhis.lib.expression.ast.FunctionSignature
 import org.hisp.dhis.lib.expression.ast.UnaryOperator
 import org.hisp.dhis.rules.api.DataItem
-import org.hisp.dhis.rules.api.EnvironmentVariable
 import org.hisp.dhis.rules.api.EnvironmentVariables
 import org.hisp.dhis.rules.api.ExpressionFunction
 import org.hisp.dhis.rules.api.ExpressionFunctionParameter
@@ -150,7 +149,7 @@ internal class DefaultRuleEngine : RuleEngine {
             unaryOperators =
                 Expression.getUnaryOperators(ExpressionMode.RULE_ENGINE_CONDITION).map { it.toExpressionOperator() },
             environmentVariables =
-                EnvironmentVariables.ENV_VARIABLES.map { (name, type) -> EnvironmentVariable(name, type) },
+                EnvironmentVariables.ALL,
         )
 
     private fun FunctionSignature.toExpressionFunction() =

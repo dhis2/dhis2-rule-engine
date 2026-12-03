@@ -82,9 +82,31 @@ class RuleEngineExpressionSyntaxTest {
     fun shouldExposeEnvironmentVariables() {
         val variables = syntax.environmentVariables
 
-        assertEquals(EnvironmentVariables.ENV_VARIABLES.size, variables.size)
+        assertEquals(EnvironmentVariables.ALL.size, variables.size)
         assertTrue(variables.contains(EnvironmentVariable("current_date", ItemValueType.DATE)))
         assertTrue(variables.contains(EnvironmentVariable("event_count", ItemValueType.NUMBER)))
         assertTrue(variables.contains(EnvironmentVariable("org_unit", ItemValueType.TEXT)))
+        assertTrue(variables.contains(EnvironmentVariable("program_name", ItemValueType.TEXT)))
+    }
+
+    @Test
+    fun shouldFlagVariablesNotAvailableForSingleEvents() {
+        val notAvailable =
+            syntax.environmentVariables
+                .filterNot { it.availableForSingleEvents }
+                .map { it.name }
+                .toSet()
+
+        assertEquals(
+            setOf(
+                "enrollment_date",
+                "incident_date",
+                "enrollment_status",
+                "enrollment_id",
+                "enrollment_count",
+                "tei_count",
+            ),
+            notAvailable,
+        )
     }
 }
