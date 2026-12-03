@@ -10,7 +10,7 @@ sonarqube = "7.6.0.18749"
 kotlinxDatetime = "0.8.0"
 kotlinJsWrappers = "2026.11.5"
 slf4jApi = "1.7.36"
-expressionParser = "1.5.2"
+expressionParser = "1.6.1"
 
 [libraries]
 kotlin-plugin = { group = "org.jetbrains.kotlin", name = "kotlin-gradle-plugin", version.ref = "kotlin" }
