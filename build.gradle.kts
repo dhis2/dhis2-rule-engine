@@ -12,10 +12,10 @@ repositories {
     maven { url = uri("https://central.sonatype.com/repository/maven-snapshots/") }
 }
 
-version = "3.8.8-SNAPSHOT"
+version = "3.9.1-SNAPSHOT"
 group = "org.hisp.dhis.rules"
 
-if (project.hasProperty("removeSnapshotSuffix")) {
+if (providers.gradleProperty("removeSnapshotSuffix").isPresent) {
     val mainVersion = (version as String).split("-SNAPSHOT")[0]
     version = mainVersion
 }
@@ -23,7 +23,6 @@ if (project.hasProperty("removeSnapshotSuffix")) {
 kotlin {
     jvmToolchain(17)
     jvm {
-        withJava()
         testRuns.named("test") {
             executionTask.configure {
                 useJUnit()
@@ -32,7 +31,7 @@ kotlin {
     }
     js {
         nodejs()
-        if (project.hasProperty("useCommonJs")) {
+        if (providers.gradleProperty("useCommonJs").isPresent) {
             useCommonJs()
         } else {
             useEsModules()
@@ -64,31 +63,19 @@ kotlin {
                 optIn("kotlin.time.ExperimentalTime")
             }
         }
-        val commonMain by getting {
-            dependencies {
-                implementation(libs.dhis.expression.parser)
-                implementation(libs.kotlinx.datetime)
-            }
+        commonMain.dependencies {
+            implementation(libs.dhis.expression.parser)
+            implementation(libs.kotlinx.datetime)
         }
-        val commonTest by getting {
-            dependencies {
-                implementation(kotlin("test"))
-            }
+        commonTest.dependencies {
+            implementation(kotlin("test"))
         }
-        val jvmMain by getting {
-            dependencies {
-                api(libs.slf4j.api)
-            }
+        jvmMain.dependencies {
+            api(libs.slf4j.api)
         }
-        val jvmTest by getting
-        val jsMain by getting {
-            dependencies {
-                api(libs.kotlinWrappers.js)
-            }
+        jsMain.dependencies {
+            api(libs.kotlinWrappers.js)
         }
-        val jsTest by getting
-        val nativeMain by getting
-        val nativeTest by getting
     }
 }
 
