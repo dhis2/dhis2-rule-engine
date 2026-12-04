@@ -2,11 +2,11 @@ package org.hisp.dhis.rules.engine
 
 import org.hisp.dhis.lib.expression.Expression
 import org.hisp.dhis.lib.expression.spi.ExpressionData
-import org.hisp.dhis.lib.expression.spi.IllegalExpressionException
 import org.hisp.dhis.lib.expression.spi.ValueType
 import org.hisp.dhis.lib.expression.spi.VariableValue
 import org.hisp.dhis.rules.api.RuleSupplementaryData
 import org.hisp.dhis.rules.createLogger
+import org.hisp.dhis.rules.engine.RuleEvaluationResult.Companion.errorEffect
 import org.hisp.dhis.rules.engine.RuleEvaluationResult.Companion.errorRule
 import org.hisp.dhis.rules.engine.RuleEvaluationResult.Companion.evaluatedResult
 import org.hisp.dhis.rules.engine.RuleEvaluationResult.Companion.notEvaluatedResult
@@ -32,6 +32,11 @@ internal class RuleConditionEvaluator(
             .flatMap { result -> result.ruleEffects }
     }
 
+    /**
+     * Returns the effects of a single-target evaluation. The error effects of failed rule
+     * conditions and actions are only returned when [includeErrorEffects] is set; the effects of
+     * the actions that did not fail are returned either way.
+     */
     fun getRuleEffects(
         targetType: TrackerObjectType,
         targetUid: String,
@@ -39,6 +44,7 @@ internal class RuleConditionEvaluator(
         supplementaryMap: Map<String, List<String>>,
         rules: List<Rule>,
         attributeType: AttributeType,
+        includeErrorEffects: Boolean = false,
     ): List<RuleEffect> {
         val ruleEvaluationResults =
             getRuleEvaluationResults(
@@ -50,8 +56,8 @@ internal class RuleConditionEvaluator(
                 attributeType,
             )
         return ruleEvaluationResults
-            .filter { result -> !result.error }
             .flatMap { result -> result.ruleEffects }
+            .filter { effect -> includeErrorEffects || effect.error == null }
     }
 
     /**
@@ -113,7 +119,8 @@ internal class RuleConditionEvaluator(
                                 is AssignTarget.Field, null -> ruleEffects.add(create(rule, action, valueMap, supplementaryMap))
                             }
                         } catch (e: Exception) {
-                            addRuleErrorResult(rule, action, e, targetType, targetUid, ruleEvaluationResults)
+                            // the error effect takes the place of the failed action's effect
+                            ruleEffects.add(errorEffect(rule, ruleError(rule, action, e, targetType, targetUid)))
                         }
                     }
                     ruleEvaluationResults.add(evaluatedResult(rule, ruleEffects))
@@ -121,7 +128,7 @@ internal class RuleConditionEvaluator(
                     ruleEvaluationResults.add(notEvaluatedResult(rule))
                 }
             } catch (e: Exception) {
-                addRuleErrorResult(rule, null, e, targetType, targetUid, ruleEvaluationResults)
+                ruleEvaluationResults.add(errorRule(rule, ruleError(rule, null, e, targetType, targetUid)))
             }
         }
         for ((rule, _, evaluatedAs) in ruleEvaluationResults) {
@@ -135,32 +142,44 @@ internal class RuleConditionEvaluator(
         return ruleEvaluationResults
     }
 
-    private fun addRuleErrorResult(
+    /**
+     * Describes an exception raised while evaluating the rule condition (no [ruleAction]) or one
+     * of the rule's actions.
+     */
+    private fun ruleError(
         rule: Rule,
         ruleAction: RuleAction?,
         e: Exception,
         targetType: TrackerObjectType,
         targetUid: String,
-        ruleEvaluationResults: MutableList<RuleEvaluationResult>,
-    ) {
-        // Expression and rule-configuration errors are reported as errors; anything else as
-        // an unexpected exception
-        val isConfigurationError = e is IllegalExpressionException || e is RuleConfigurationException
+    ): RuleEvaluationError {
+        val classification = classifyRuleError(e)
         val subject =
             if (ruleAction != null) {
-                "Action " + ruleAction::class.simpleName + " from rule "
+                "Action " + ruleAction.type + " from rule "
             } else {
                 "Rule "
             }
-        val failure = if (isConfigurationError) "an error" else "an unexpected exception"
-        val cause = if (e is IllegalExpressionException) e.describeIssues() else e.message
+        val failure =
+            when (classification.kind) {
+                RuleErrorKind.EXPRESSION, RuleErrorKind.CONFIGURATION -> "raised an error"
+                RuleErrorKind.INVALID_ARGUMENT -> "rejected its input"
+                RuleErrorKind.UNEXPECTED -> "raised an unexpected exception"
+            }
         val errorMessage =
             subject + rule.name + " with id " + rule.uid +
                 " executed for " + targetType.name + "(" + targetUid + ")" +
                 " with condition (" + rule.condition + ")" +
-                " raised " + failure + ": " + cause
+                " " + failure + ": " + classification.cause
         log.severe(errorMessage)
-        ruleEvaluationResults.add(errorRule(rule, errorMessage))
+        return RuleEvaluationError(
+            source = if (ruleAction != null) RuleErrorSource.ACTION else RuleErrorSource.RULE_CONDITION,
+            kind = classification.kind,
+            message = errorMessage,
+            failedAction = ruleAction,
+            expression = if (ruleAction != null) ruleAction.data else rule.condition,
+            issues = classification.issues,
+        )
     }
 
     private fun process(

@@ -4,5 +4,6 @@ package org.hisp.dhis.rules
 data class RuleEffectJs(
     val ruleId: String,
     val ruleAction: RuleActionJs,
-    val data: String? = ""
+    val data: String? = "",
+    val error: RuleEvaluationErrorJs? = null,
 )

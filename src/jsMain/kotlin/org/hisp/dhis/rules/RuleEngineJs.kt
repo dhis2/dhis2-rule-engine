@@ -151,6 +151,7 @@ class RuleEngineJs(verbose: Boolean = false) {
             constantsValues = toMap(executionContext.constantsValues, {it}, {it}),
             ruleVariables = executionContext.ruleVariables.map(::toRuleVariableJava),
             environment = executionContext.environment,
+            includeErrorEffects = executionContext.includeErrorEffects,
         )
     }
 
@@ -175,7 +176,19 @@ class RuleEngineJs(verbose: Boolean = false) {
         return RuleEffectJs(
             ruleId = ruleEffect.ruleId,
             ruleAction = toRuleActionJs(ruleEffect.ruleAction),
-            data = ruleEffect.data
+            data = ruleEffect.data,
+            error = ruleEffect.error?.let(::toRuleEvaluationErrorJs)
+        )
+    }
+
+    private fun toRuleEvaluationErrorJs(error: RuleEvaluationError): RuleEvaluationErrorJs {
+        return RuleEvaluationErrorJs(
+            source = error.source,
+            kind = error.kind,
+            message = error.message,
+            failedAction = error.failedAction?.let(::toRuleActionJs),
+            expression = error.expression,
+            issues = error.issues.toTypedArray()
         )
     }
 
