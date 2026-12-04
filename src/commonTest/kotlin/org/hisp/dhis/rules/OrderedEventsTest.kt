@@ -51,6 +51,8 @@ class OrderedEventsTest {
     private val yesterdayInstant = yesterday.atStartOfDayIn(TimeZone.currentSystemDefault())
     private val tomorrowInstant = tomorrow.atStartOfDayIn(TimeZone.currentSystemDefault())
 
+    private val deviceClockAhead = tomorrowInstant.plus(365, DateTimeUnit.DAY, TimeZone.UTC)
+
     private val ruleEngine = RuleEngine.getInstance()
 
     @Test
@@ -82,10 +84,10 @@ class OrderedEventsTest {
 
     @Test
     fun shouldOrderRuleEventsByEventDateAndCreatedAtClientDate() {
-        val todayMorningEvent = event("today", today, yesterdayInstant, todayMorning)
-        val todayAfternoonEvent = event("yesterday", today, yesterdayInstant, todayAfternoon)
-        val yesterdayEvent = event("yesterday", yesterday, yesterdayInstant, yesterdayInstant)
-        val tomorrowEvent = event("tomorrow", tomorrow, yesterdayInstant, tomorrowInstant)
+        val todayMorningEvent = event("today", today, tomorrowInstant, todayMorning)
+        val todayAfternoonEvent = event("yesterday", today, tomorrowInstant, todayAfternoon)
+        val yesterdayEvent = event("yesterday", yesterday, tomorrowInstant, yesterdayInstant)
+        val tomorrowEvent = event("tomorrow", tomorrow, tomorrowInstant, tomorrowInstant)
 
         val ruleEvents = listOf(todayMorningEvent, yesterdayEvent, tomorrowEvent, todayAfternoonEvent)
 
@@ -97,9 +99,9 @@ class OrderedEventsTest {
     @Test
     fun shouldOrderRuleEventsByEventDateAndCreatedDateOrCreatedAtClientDate() {
         val todayMorningEvent = event("today", today, todayMorning, null)
-        val todayAfternoonEvent = event("yesterday", today, yesterdayInstant, todayAfternoon)
+        val todayAfternoonEvent = event("yesterday", today, tomorrowInstant, todayAfternoon)
         val yesterdayEvent = event("yesterday", yesterday, yesterdayInstant, null)
-        val tomorrowEvent = event("tomorrow", tomorrow, yesterdayInstant, tomorrowInstant)
+        val tomorrowEvent = event("tomorrow", tomorrow, tomorrowInstant, tomorrowInstant)
 
         val ruleEvents = listOf(todayMorningEvent, yesterdayEvent, tomorrowEvent, todayAfternoonEvent)
 
@@ -108,10 +110,32 @@ class OrderedEventsTest {
         assertEquals(listOf(yesterdayEvent, todayMorningEvent, todayAfternoonEvent, tomorrowEvent), orderedEvents)
     }
 
+    @Test
+    fun shouldCapCreatedAtClientDateToCreatedDateWhenDeviceClockIsAhead() {
+        val webEvent = event("web", today, todayAfternoon, null)
+        val androidEvent = event("android", today, todayMorning, deviceClockAhead)
+
+        val orderedEvents = ruleEngine.order(listOf(androidEvent, webEvent))
+
+        assertEquals(listOf(androidEvent, webEvent), orderedEvents)
+    }
+
+    @Test
+    fun shouldOrderUnsavedEventLastOnItsEventDate() {
+        val unsavedEvent = event("unsaved", today, null, null)
+        val androidEvent = event("android", today, todayMorning, deviceClockAhead)
+        val webEvent = event("web", today, todayAfternoon, null)
+        val tomorrowEvent = event("tomorrow", tomorrow, todayMorning, null)
+
+        val orderedEvents = ruleEngine.order(listOf(unsavedEvent, tomorrowEvent, webEvent, androidEvent))
+
+        assertEquals(listOf(androidEvent, webEvent, unsavedEvent, tomorrowEvent), orderedEvents)
+    }
+
     private fun event(
         event: String,
         eventDate: LocalDate,
-        createdDate: Instant,
+        createdDate: Instant?,
         createdAtClientDate: Instant? = null,
     ): RuleEvent =
         RuleEvent(
@@ -120,7 +144,7 @@ class OrderedEventsTest {
             programStageName = "",
             status = RuleEventStatus.ACTIVE,
             eventDate = RuleLocalDate.fromLocalDate(eventDate),
-            createdDate = RuleInstant.fromInstant(createdDate),
+            createdDate = createdDate?.let { RuleInstant.fromInstant(it) } ?: RuleInstant.distantFuture(),
             createdAtClientDate = createdAtClientDate?.let { RuleInstant.fromInstant(it) },
             dueDate = RuleLocalDate.currentDate(),
             completedDate = RuleLocalDate.currentDate(),

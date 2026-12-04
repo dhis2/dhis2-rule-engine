@@ -21,6 +21,16 @@ data class RuleInstant(val millis: Long) {
             return fromInstant(Clock.System.now())
         }
 
+        private val DISTANT_FUTURE: RuleInstant by lazy { fromInstant(Instant.DISTANT_FUTURE) }
+
+        /**
+         * An instant later than any real creation time. Used as the created date of an event that
+         * has not been saved yet, so that it is always the latest event on its event date.
+         */
+        @JvmStatic
+        @JsStatic
+        fun distantFuture(): RuleInstant = DISTANT_FUTURE
+
         @JsStatic
         fun parse(instant: String): RuleInstant {
             return fromInstant(Instant.parse(instant))
