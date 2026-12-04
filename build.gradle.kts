@@ -12,7 +12,7 @@ repositories {
     maven { url = uri("https://central.sonatype.com/repository/maven-snapshots/") }
 }
 
-version = "3.10.0-SNAPSHOT"
+version = "3.10.1-SNAPSHOT"
 group = "org.hisp.dhis.rules"
 
 if (providers.gradleProperty("removeSnapshotSuffix").isPresent) {

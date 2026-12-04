@@ -13,7 +13,8 @@ data class RuleEventJs(
     val programStageName: String,
     val status: RuleEventStatus,
     val eventDate: RuleLocalDate?,
-    val createdDate: RuleInstant,
+    /** The server creation time. Leave it null for an event that has not been saved yet. */
+    val createdDate: RuleInstant?,
     val createdAtClientDate: RuleInstant?,
     val dueDate: RuleLocalDate?,
     val completedDate: RuleLocalDate?,

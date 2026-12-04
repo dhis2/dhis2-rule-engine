@@ -553,6 +553,7 @@ public final class org/hisp/dhis/rules/models/RuleInstant {
 	public final fun component1 ()J
 	public final fun copy (J)Lorg/hisp/dhis/rules/models/RuleInstant;
 	public static synthetic fun copy$default (Lorg/hisp/dhis/rules/models/RuleInstant;JILjava/lang/Object;)Lorg/hisp/dhis/rules/models/RuleInstant;
+	public static final fun distantFuture ()Lorg/hisp/dhis/rules/models/RuleInstant;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getMillis ()J
 	public fun hashCode ()I
@@ -561,6 +562,7 @@ public final class org/hisp/dhis/rules/models/RuleInstant {
 }
 
 public final class org/hisp/dhis/rules/models/RuleInstant$Companion {
+	public final fun distantFuture ()Lorg/hisp/dhis/rules/models/RuleInstant;
 	public final fun now ()Lorg/hisp/dhis/rules/models/RuleInstant;
 	public final fun parse (Ljava/lang/String;)Lorg/hisp/dhis/rules/models/RuleInstant;
 }
