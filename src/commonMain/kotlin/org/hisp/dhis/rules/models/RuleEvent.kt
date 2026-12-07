@@ -1,5 +1,7 @@
 package org.hisp.dhis.rules.models
 
+import kotlin.time.Instant
+
 data class RuleEvent(
     val event: String,
     val programStage: String,
@@ -25,9 +27,41 @@ data class RuleEvent(
     internal val resolvedCreatedDate get() =
         createdAtClientDate?.instant?.let { minOf(it, createdDate.instant) } ?: createdDate.instant
 
-    override fun compareTo(other: RuleEvent): Int {
-        val dateComparison = this.eventDate.compareTo(other.eventDate)
-        if (dateComparison != 0) return dateComparison
-        return this.resolvedCreatedDate.compareTo(other.resolvedCreatedDate)
-    }
+    /**
+     * Orders by event date, then by [resolvedCreatedDate], then by the raw client creation time, then
+     * by event uid. See [compareEventOrder].
+     */
+    override fun compareTo(other: RuleEvent): Int =
+        compareEventOrder(
+            eventDate, resolvedCreatedDate, createdAtClientDate?.instant, event,
+            other.eventDate, other.resolvedCreatedDate, other.createdAtClientDate?.instant, other.event,
+        )
+}
+
+/**
+ * The order of events, shared by event sorting and the previous-event lookup.
+ *
+ * Events are ordered by event date, then by resolved created date. Ties are broken by the raw client
+ * creation time: events synced together from a device whose clock is ahead are all capped to (almost)
+ * the same server time, but their client times still reflect the order they were captured in. An
+ * event without a client time sorts first. Remaining ties are broken by event uid, so the order is
+ * the same on every client and before and after the events are saved.
+ */
+internal fun compareEventOrder(
+    eventDate: RuleLocalDate,
+    createdDate: Instant,
+    createdAtClientDate: Instant?,
+    event: String?,
+    otherEventDate: RuleLocalDate,
+    otherCreatedDate: Instant,
+    otherCreatedAtClientDate: Instant?,
+    otherEvent: String?,
+): Int {
+    val dateComparison = eventDate.compareTo(otherEventDate)
+    if (dateComparison != 0) return dateComparison
+    val createdComparison = createdDate.compareTo(otherCreatedDate)
+    if (createdComparison != 0) return createdComparison
+    val clientComparison = compareValues(createdAtClientDate, otherCreatedAtClientDate)
+    if (clientComparison != 0) return clientComparison
+    return compareValues(event, otherEvent)
 }

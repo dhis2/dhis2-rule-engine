@@ -132,6 +132,25 @@ class OrderedEventsTest {
         assertEquals(listOf(androidEvent, webEvent, unsavedEvent, tomorrowEvent), orderedEvents)
     }
 
+    @Test
+    fun shouldOrderByCreatedAtClientDateWhenCappedCreatedDatesTie() {
+        val first = event("first", today, todayMorning, deviceClockAhead)
+        val second = event("second", today, todayMorning, deviceClockAhead.plus(1, DateTimeUnit.HOUR, TimeZone.UTC))
+
+        val orderedEvents = ruleEngine.order(listOf(second, first))
+
+        assertEquals(listOf(first, second), orderedEvents)
+    }
+
+    @Test
+    fun shouldOrderByUidWhenCreatedDatesTieAndThereIsNoClientDate() {
+        val first = event("X1", today, todayMorning, null)
+        val second = event("X2", today, todayMorning, null)
+
+        assertEquals(listOf(first, second), ruleEngine.order(listOf(second, first)))
+        assertEquals(listOf(first, second), ruleEngine.order(listOf(first, second)))
+    }
+
     private fun event(
         event: String,
         eventDate: LocalDate,

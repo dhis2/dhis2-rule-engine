@@ -85,6 +85,31 @@ class PreviousEventSameDateTest {
         assertEquals("220", previousValue(current, eventA, eventB, eventC))
     }
 
+    @Test
+    fun shouldPickEarlierCapturedEventWhenEventsFromAheadClockDeviceShareServerCreatedDate() {
+        val first = event("first", "2024-08-26", "2024-08-26T10:00:00Z", "2030-01-01T08:00:00Z", "220")
+        val second = event("second", "2024-08-26", "2024-08-26T10:00:00Z", "2030-01-01T09:00:00Z", "420")
+
+        assertEquals("220", previousValue(second, eventA, eventB, first, second))
+    }
+
+    @Test
+    fun shouldSkipLaterCapturedEventWhenEventsFromAheadClockDeviceShareServerCreatedDate() {
+        val first = event("first", "2024-08-26", "2024-08-26T10:00:00Z", "2030-01-01T08:00:00Z", "220")
+        val second = event("second", "2024-08-26", "2024-08-26T10:00:00Z", "2030-01-01T09:00:00Z", "420")
+
+        assertEquals("225", previousValue(first, eventA, eventB, first, second))
+    }
+
+    @Test
+    fun shouldPickEventWithLowerUidWhenSameDateEventsShareCreatedDateAndHaveNoClientDate() {
+        val first = event("X1", "2024-08-26", "2024-08-26T10:00:00Z", null, "220")
+        val second = event("X2", "2024-08-26", "2024-08-26T10:00:00Z", null, "420")
+
+        assertEquals("220", previousValue(second, eventA, eventB, first, second))
+        assertEquals("225", previousValue(first, eventA, eventB, first, second))
+    }
+
     private fun previousValue(
         current: RuleEvent,
         vararg events: RuleEvent,

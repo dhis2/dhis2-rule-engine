@@ -5,6 +5,7 @@ import org.hisp.dhis.rules.models.Rule
 import org.hisp.dhis.rules.models.RuleAction
 import org.hisp.dhis.rules.models.RuleDataValueHistory
 import org.hisp.dhis.rules.models.RuleEvent
+import org.hisp.dhis.rules.models.compareEventOrder
 
 
 /*
@@ -41,13 +42,29 @@ internal fun orderEvents(events: Collection<RuleEvent>): List<RuleEvent> {
 
 internal fun getPreviousDataValue(dataValues: List<RuleDataValueHistory>, ruleEvent: RuleEvent): RuleDataValueHistory? {
     for (ruleDataValue in dataValues) {
-        if (ruleEvent.eventDate > ruleDataValue.eventDate ||
-            (ruleEvent.eventDate == ruleDataValue.eventDate && ruleEvent.resolvedCreatedDate > ruleDataValue.createdDate)
-        ) {
+        if (isAfter(ruleEvent, ruleDataValue)) {
             return ruleDataValue
         }
     }
     return null
+}
+
+/**
+ * Whether [ruleEvent] comes after the event [ruleDataValue] belongs to, in the same order used to
+ * sort events. See [compareEventOrder].
+ *
+ * A [RuleDataValueHistory] built without its event uid cannot be told apart from [ruleEvent] itself,
+ * so it is only compared by event date and created date, and a tie does not count as previous.
+ */
+private fun isAfter(ruleEvent: RuleEvent, ruleDataValue: RuleDataValueHistory): Boolean {
+    if (ruleDataValue.event == null) {
+        return ruleEvent.eventDate > ruleDataValue.eventDate ||
+            (ruleEvent.eventDate == ruleDataValue.eventDate && ruleEvent.resolvedCreatedDate > ruleDataValue.createdDate)
+    }
+    return compareEventOrder(
+        ruleEvent.eventDate, ruleEvent.resolvedCreatedDate, ruleEvent.createdAtClientDate?.instant, ruleEvent.event,
+        ruleDataValue.eventDate, ruleDataValue.createdDate, ruleDataValue.createdAtClientDate, ruleDataValue.event,
+    ) > 0
 }
 
 internal fun filterRules(rules: List<Rule>): List<Rule> =

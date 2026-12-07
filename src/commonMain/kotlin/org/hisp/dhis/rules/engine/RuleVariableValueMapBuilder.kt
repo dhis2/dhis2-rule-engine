@@ -92,7 +92,14 @@ internal class RuleVariableValueMapBuilder {
 
                 // append data value to the list
                 allEventsValues[ruleDataValue.dataElement]?.add(
-                    RuleDataValueHistory(ruleDataValue.value, events[i].eventDate, events[i].resolvedCreatedDate, events[i].programStage),
+                    RuleDataValueHistory(
+                        ruleDataValue.value,
+                        events[i].eventDate,
+                        events[i].resolvedCreatedDate,
+                        events[i].programStage,
+                        events[i].createdAtClientDate?.instant,
+                        events[i].event,
+                    ),
                 )
             }
         }
