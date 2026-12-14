@@ -29,14 +29,13 @@ internal class DefaultRuleEngine : RuleEngine {
                 target,
                 environment = executionContext.environment,
             )
-        return RuleConditionEvaluator(executionContext.ruleVariables).getRuleEffects(
+        return RuleConditionEvaluator(executionContext.ruleVariables).getEvaluatedAndErrorRuleEffects(
             TrackerObjectType.EVENT,
             target.event,
             valueMap,
             RuleConditionEvaluator.convertSupplementaryData(executionContext.ruleSupplementaryData),
             filterRules(executionContext.rules, target).sorted(),
             AttributeType.DATA_ELEMENT,
-            executionContext.includeErrorEffects,
         )
     }
 
@@ -53,14 +52,13 @@ internal class DefaultRuleEngine : RuleEngine {
                 target,
                 environment = executionContext.environment,
             )
-        return RuleConditionEvaluator(executionContext.ruleVariables).getRuleEffects(
+        return RuleConditionEvaluator(executionContext.ruleVariables).getEvaluatedAndErrorRuleEffects(
             TrackerObjectType.ENROLLMENT,
             target.enrollment,
             valueMap,
             RuleConditionEvaluator.convertSupplementaryData(executionContext.ruleSupplementaryData),
             filterRules(executionContext.rules).sorted(),
             AttributeType.TRACKED_ENTITY_ATTRIBUTE,
-            executionContext.includeErrorEffects,
         )
     }
 

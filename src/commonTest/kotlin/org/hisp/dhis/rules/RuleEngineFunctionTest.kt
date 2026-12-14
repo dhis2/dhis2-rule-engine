@@ -42,9 +42,10 @@ class RuleEngineFunctionTest {
                 listOf(),
             )
         val ruleEffects = RuleEngine.getInstance().evaluate(ruleEnrollment, emptyList(), ruleEngineContext)
-        assertEquals(1, ruleEffects.size)
-        assertEquals("4", ruleEffects[0].data)
-        assertEquals(ruleAction, ruleEffects[0].ruleAction)
+        assertEquals(2, ruleEffects.size)
+        assertEquals(RuleAction.ERROR, ruleEffects[0].ruleAction.type)
+        assertEquals("4", ruleEffects[1].data)
+        assertEquals(ruleAction, ruleEffects[1].ruleAction)
     }
 
     @Test
