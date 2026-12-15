@@ -50,6 +50,7 @@ internal class RuleConditionEvaluator(
         val ruleEvaluationResults: MutableList<RuleEvaluationResult> = ArrayList()
         for (rule in rules) {
             log.fine("Evaluating programrule: " + rule.name)
+            val actions = if (attributeType == AttributeType.DATA_ELEMENT) rule.actionsForDataElement else rule.actionsForEnrollment
             try {
                 val ruleEffects: MutableList<RuleEffect> = ArrayList()
                 if (process(
@@ -58,7 +59,7 @@ internal class RuleConditionEvaluator(
                         supplementaryMap,
                     ).toBoolean()
                 ) {
-                    for (action in if (attributeType == AttributeType.DATA_ELEMENT) rule.actionsForDataElement else rule.actionsForEnrollment) {
+                    for (action in actions) {
                         try {
                             // Assignments to program rule variables mutate the value map for
                             // subsequent rules; when the variable is backed by a data element or
@@ -103,9 +104,10 @@ internal class RuleConditionEvaluator(
                     ruleEvaluationResults.add(notEvaluatedResult(rule))
                 }
             } catch (e: Exception) {
-                // the rule is treated as not applying: its actions are skipped, so the targets of its
-                // ASSIGN actions keep their values and are not locked, and only the error effect is returned
-                ruleEvaluationResults.add(errorRule(rule, ruleError(rule, null, e, targetType, targetUid)))
+                // whether the rule applies is unknown, so the targets of its ASSIGN actions are cleared
+                val emptyAssignEffects =
+                    actions.mapNotNull { emptyAssignEffect(rule, it, valueMap, attributeType, hasEnrollmentPass) }
+                ruleEvaluationResults.add(errorRule(rule, ruleError(rule, null, e, targetType, targetUid), emptyAssignEffects))
             }
         }
         for ((rule, _, evaluatedAs) in ruleEvaluationResults) {
@@ -233,8 +235,9 @@ internal class RuleConditionEvaluator(
     }
 
     /**
-     * Assigns an empty value to the target of an ASSIGN [ruleAction] whose expression raised an
-     * error (e.g. `d2:zScoreWFA` with an age that is not in the WHO tables). There is no value to assign, so
+     * Assigns an empty value to the target of an ASSIGN [ruleAction] that could not be evaluated,
+     * because either its expression or the condition of its rule raised an error (e.g.
+     * `d2:zScoreWFA` with an age that is not in the WHO tables). There is no value to assign, so
      * the value previously assigned to the target is stale: subsequent rules see an empty value and
      * the returned effect tells the client to clear the data element or attribute, just like an
      * expression that evaluates to an empty value.

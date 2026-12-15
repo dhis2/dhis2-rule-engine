@@ -8,7 +8,8 @@ import org.hisp.dhis.rules.models.RuleEvaluationError
 /**
  * @property ruleEffects the effects of the rule's actions in action order, including the error
  * effects of actions that failed
- * @property error true if the rule condition failed, in which case [ruleEffects] only holds its error effect
+ * @property error true if the rule condition failed, in which case [ruleEffects] holds its error effect followed
+ * by the effects clearing the targets of the rule's ASSIGN actions
  */
 internal data class RuleEvaluationResult(
     val rule: Rule,
@@ -27,7 +28,8 @@ internal data class RuleEvaluationResult(
         fun errorRule(
             rule: Rule,
             error: RuleEvaluationError,
-        ): RuleEvaluationResult = RuleEvaluationResult(rule, listOf(errorEffect(rule, error)), false, true)
+            emptyAssignEffects: List<RuleEffect>,
+        ): RuleEvaluationResult = RuleEvaluationResult(rule, listOf(errorEffect(rule, error)) + emptyAssignEffects, false, true)
 
         /**
          * Builds the [RuleAction.ERROR] effect for the error. The message is kept as the action

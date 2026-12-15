@@ -178,10 +178,10 @@ class RuleErrorEffectTest {
         val all = RuleEngine.getInstance().evaluateAll(null, listOf(event), context(*rules)).single().ruleEffects
         assertEquals(all, effects)
         assertEquals(
-            listOf(null, RuleErrorSource.ACTION, null, RuleErrorSource.RULE_CONDITION),
+            listOf(null, RuleErrorSource.ACTION, null, RuleErrorSource.RULE_CONDITION, null),
             effects.map { it.error?.source },
         )
-        assertEquals(listOf("f1", null, "f2", null), effects.map { it.ruleAction.field() })
+        assertEquals(listOf("f1", null, "f2", null, "f1"), effects.map { it.ruleAction.field() })
     }
 
     @Test
@@ -191,7 +191,8 @@ class RuleErrorEffectTest {
 
         val effects = RuleEngine.getInstance().evaluate(enrollment, emptyList(), context(rule))
 
-        assertEquals(listOf(RuleErrorSource.RULE_CONDITION), effects.map { it.error?.source })
+        assertEquals(listOf(RuleErrorSource.RULE_CONDITION, null), effects.map { it.error?.source })
+        assertEquals(RuleEffect("rule", action, null), effects[1])
     }
 
     @Test
@@ -231,18 +232,19 @@ class RuleErrorEffectTest {
     }
 
     @Test
-    fun shouldNotAssignWhenRuleConditionRaisesAnError() {
+    fun shouldAssignEmptyValueToAssignTargetsWhenRuleConditionRaisesAnError() {
         val assignAction = assign("'value'", "f1")
         val displayAction = RuleAction("'text'", "DISPLAYTEXT", mapOf("content" to "content", "location" to "feedback"))
 
         val effects = evaluateAll(Rule("d2:zScoreWFA(#{age}, 10, 'male') > 0", listOf(assignAction, displayAction), "rule"))
 
-        assertEquals(1, effects.size)
+        assertEquals(2, effects.size)
         assertEquals(RuleErrorSource.RULE_CONDITION, effects[0].error?.source)
+        assertEquals(RuleEffect("rule", assignAction, null), effects[1])
     }
 
     @Test
-    fun shouldKeepVariableForSubsequentRulesWhenRuleConditionRaisesAnError() {
+    fun shouldClearVariableForSubsequentRulesWhenRuleConditionRaisesAnError() {
         val assignText = RuleAction("'value'", RuleAction.ASSIGN, mapOf("content" to "#{text}"))
         val stale = assign("'stale'", "f2")
 
@@ -254,7 +256,9 @@ class RuleErrorEffectTest {
 
         assertEquals(2, effects.size)
         assertEquals(RuleErrorSource.RULE_CONDITION, effects[0].error?.source)
-        assertEquals(RuleEffect("r2", stale, "stale"), effects[1])
+        assertEquals("de_text", effects[1].ruleAction.field())
+        assertNull(effects[1].data)
+        assertNull(effects[1].error)
     }
 
     @Test
