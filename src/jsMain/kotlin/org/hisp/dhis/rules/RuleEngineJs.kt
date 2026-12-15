@@ -151,7 +151,6 @@ class RuleEngineJs(verbose: Boolean = false) {
             constantsValues = toMap(executionContext.constantsValues, {it}, {it}),
             ruleVariables = executionContext.ruleVariables.map(::toRuleVariableJava),
             environment = executionContext.environment,
-            includeErrorEffects = executionContext.includeErrorEffects,
         )
     }
 

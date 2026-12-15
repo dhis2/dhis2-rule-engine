@@ -10,5 +10,4 @@ data class RuleEngineContextJs(
     val supplementaryData: RuleSupplementaryDataJs,
     val constantsValues: JsMap<String, String> = JsMap(),
     val environment: TriggerEnvironment = TriggerEnvironment.WEBCLIENT,
-    val includeErrorEffects: Boolean = false,
 )

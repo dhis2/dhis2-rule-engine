@@ -190,8 +190,7 @@ public final class org/hisp/dhis/rules/api/RuleEngine$DefaultImpls {
 
 public final class org/hisp/dhis/rules/api/RuleEngineContext {
 	public fun <init> (Ljava/util/List;Ljava/util/List;Lorg/hisp/dhis/rules/api/RuleSupplementaryData;Ljava/util/Map;Lorg/hisp/dhis/rules/models/TriggerEnvironment;)V
-	public fun <init> (Ljava/util/List;Ljava/util/List;Lorg/hisp/dhis/rules/api/RuleSupplementaryData;Ljava/util/Map;Lorg/hisp/dhis/rules/models/TriggerEnvironment;Z)V
-	public synthetic fun <init> (Ljava/util/List;Ljava/util/List;Lorg/hisp/dhis/rules/api/RuleSupplementaryData;Ljava/util/Map;Lorg/hisp/dhis/rules/models/TriggerEnvironment;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (Ljava/util/List;Ljava/util/List;Lorg/hisp/dhis/rules/api/RuleSupplementaryData;Ljava/util/Map;Lorg/hisp/dhis/rules/models/TriggerEnvironment;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public fun <init> (Ljava/util/List;Ljava/util/List;Lorg/hisp/dhis/rules/api/RuleSupplementaryData;Lorg/hisp/dhis/rules/models/TriggerEnvironment;)V
 	public fun <init> (Ljava/util/List;Ljava/util/List;Lorg/hisp/dhis/rules/models/TriggerEnvironment;)V
 	public fun <init> (Ljava/util/List;Lorg/hisp/dhis/rules/models/TriggerEnvironment;)V
@@ -200,13 +199,11 @@ public final class org/hisp/dhis/rules/api/RuleEngineContext {
 	public final fun component3 ()Lorg/hisp/dhis/rules/api/RuleSupplementaryData;
 	public final fun component4 ()Ljava/util/Map;
 	public final fun component5 ()Lorg/hisp/dhis/rules/models/TriggerEnvironment;
-	public final fun component6 ()Z
-	public final fun copy (Ljava/util/List;Ljava/util/List;Lorg/hisp/dhis/rules/api/RuleSupplementaryData;Ljava/util/Map;Lorg/hisp/dhis/rules/models/TriggerEnvironment;Z)Lorg/hisp/dhis/rules/api/RuleEngineContext;
-	public static synthetic fun copy$default (Lorg/hisp/dhis/rules/api/RuleEngineContext;Ljava/util/List;Ljava/util/List;Lorg/hisp/dhis/rules/api/RuleSupplementaryData;Ljava/util/Map;Lorg/hisp/dhis/rules/models/TriggerEnvironment;ZILjava/lang/Object;)Lorg/hisp/dhis/rules/api/RuleEngineContext;
+	public final fun copy (Ljava/util/List;Ljava/util/List;Lorg/hisp/dhis/rules/api/RuleSupplementaryData;Ljava/util/Map;Lorg/hisp/dhis/rules/models/TriggerEnvironment;)Lorg/hisp/dhis/rules/api/RuleEngineContext;
+	public static synthetic fun copy$default (Lorg/hisp/dhis/rules/api/RuleEngineContext;Ljava/util/List;Ljava/util/List;Lorg/hisp/dhis/rules/api/RuleSupplementaryData;Ljava/util/Map;Lorg/hisp/dhis/rules/models/TriggerEnvironment;ILjava/lang/Object;)Lorg/hisp/dhis/rules/api/RuleEngineContext;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getConstantsValues ()Ljava/util/Map;
 	public final fun getEnvironment ()Lorg/hisp/dhis/rules/models/TriggerEnvironment;
-	public final fun getIncludeErrorEffects ()Z
 	public final fun getRuleSupplementaryData ()Lorg/hisp/dhis/rules/api/RuleSupplementaryData;
 	public final fun getRuleVariables ()Ljava/util/List;
 	public final fun getRules ()Ljava/util/List;
