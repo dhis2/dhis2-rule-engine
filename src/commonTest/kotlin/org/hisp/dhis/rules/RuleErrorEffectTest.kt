@@ -53,17 +53,14 @@ class RuleErrorEffectTest {
         field: String = "target",
     ) = RuleAction(data, RuleAction.ASSIGN, mapOf("field" to field))
 
-    private fun context(
-        vararg rules: Rule,
-        includeErrorEffects: Boolean = false,
-    ) = RuleEngineContext(rules.toList(), variables, environment = TriggerEnvironment.SERVER, includeErrorEffects = includeErrorEffects)
+    private fun context(vararg rules: Rule) = RuleEngineContext(rules.toList(), variables, environment = TriggerEnvironment.SERVER)
 
     private fun evaluateAll(vararg rules: Rule): List<RuleEffect> =
         RuleEngine.getInstance().evaluateAll(null, listOf(event), context(*rules)).single().ruleEffects
 
     private fun singleActionError(data: String): RuleEvaluationError {
         val action = assign(data)
-        val effect = evaluateAll(Rule("true", listOf(action), "rule", "name")).single()
+        val effect = evaluateAll(Rule("true", listOf(action), "rule", "name")).single { it.error != null }
         assertEquals(RuleAction.ERROR, effect.ruleAction.type)
         val error = assertNotNull(effect.error)
         assertEquals(RuleErrorSource.ACTION, error.source)
@@ -76,7 +73,7 @@ class RuleErrorEffectTest {
     @Test
     fun invalidConditionProducesConditionExpressionError() {
         val rule = Rule("#{nope} > 1", listOf(assign("1")), "rule", "name")
-        val effect = evaluateAll(rule).single()
+        val effect = evaluateAll(rule).first()
         assertEquals(RuleAction.ERROR, effect.ruleAction.type)
         val error = assertNotNull(effect.error)
         assertEquals(RuleErrorSource.RULE_CONDITION, error.source)
@@ -90,7 +87,7 @@ class RuleErrorEffectTest {
 
     @Test
     fun unparsableConditionProducesConditionExpressionError() {
-        val error = assertNotNull(evaluateAll(Rule("1 +", listOf(assign("1")), "rule")).single().error)
+        val error = assertNotNull(evaluateAll(Rule("1 +", listOf(assign("1")), "rule")).first().error)
         assertEquals(RuleErrorSource.RULE_CONDITION, error.source)
         assertEquals(RuleErrorKind.EXPRESSION, error.kind)
         assertTrue(error.issues.isNotEmpty())
@@ -102,15 +99,16 @@ class RuleErrorEffectTest {
         val a2 = assign("#{nope}", "f2")
         val a3 = assign("'three'", "f3")
         val effects = evaluateAll(Rule("true", listOf(a1, a2, a3), "rule"))
-        assertEquals(3, effects.size)
+        assertEquals(4, effects.size)
         assertEquals(a1, effects[0].ruleAction)
         assertEquals("one", effects[0].data)
         assertNull(effects[0].error)
         assertEquals(RuleAction.ERROR, effects[1].ruleAction.type)
         assertEquals(a2, effects[1].error?.failedAction)
-        assertEquals(a3, effects[2].ruleAction)
-        assertEquals("three", effects[2].data)
-        assertNull(effects[2].error)
+        assertEquals(RuleEffect("rule", a2, null), effects[2])
+        assertEquals(a3, effects[3].ruleAction)
+        assertEquals("three", effects[3].data)
+        assertNull(effects[3].error)
     }
 
     @Test
@@ -172,27 +170,131 @@ class RuleErrorEffectTest {
     }
 
     @Test
-    fun singleTargetEventEvaluationReturnsErrorEffectsOnlyWhenIncluded() {
+    fun singleTargetEventEvaluationReturnsErrorEffects() {
         val ok = assign("'ok'", "f1")
         val rules = arrayOf(Rule("true", listOf(ok, assign("#{nope}", "f2")), "r1"), Rule("#{nope}", listOf(ok), "r2"))
 
-        val without = RuleEngine.getInstance().evaluate(event, null, emptyList(), context(*rules))
-        assertEquals(listOf(ok), without.map { it.ruleAction })
-
-        val with = RuleEngine.getInstance().evaluate(event, null, emptyList(), context(*rules, includeErrorEffects = true))
+        val effects = RuleEngine.getInstance().evaluate(event, null, emptyList(), context(*rules))
         val all = RuleEngine.getInstance().evaluateAll(null, listOf(event), context(*rules)).single().ruleEffects
-        assertEquals(all, with)
-        assertEquals(3, with.size)
-        assertEquals(listOf(null, RuleErrorSource.ACTION, RuleErrorSource.RULE_CONDITION), with.map { it.error?.source })
+        assertEquals(all, effects)
+        assertEquals(
+            listOf(null, RuleErrorSource.ACTION, null, RuleErrorSource.RULE_CONDITION, null),
+            effects.map { it.error?.source },
+        )
+        assertEquals(listOf("f1", null, "f2", null, "f1"), effects.map { it.ruleAction.field() })
     }
 
     @Test
-    fun singleTargetEnrollmentEvaluationReturnsErrorEffectsOnlyWhenIncluded() {
-        val rule = Rule("#{nope}", listOf(assign("1")), "rule")
+    fun singleTargetEnrollmentEvaluationReturnsErrorEffects() {
+        val action = assign("1")
+        val rule = Rule("#{nope}", listOf(action), "rule")
 
-        assertTrue(RuleEngine.getInstance().evaluate(enrollment, emptyList(), context(rule)).isEmpty())
+        val effects = RuleEngine.getInstance().evaluate(enrollment, emptyList(), context(rule))
 
-        val with = RuleEngine.getInstance().evaluate(enrollment, emptyList(), context(rule, includeErrorEffects = true))
-        assertEquals(RuleErrorSource.RULE_CONDITION, with.single().error?.source)
+        assertEquals(listOf(RuleErrorSource.RULE_CONDITION, null), effects.map { it.error?.source })
+        assertEquals(RuleEffect("rule", action, null), effects[1])
+    }
+
+    @Test
+    fun shouldAssignEmptyValueToFieldWhenAssignExpressionRejectsItsInput() {
+        val action = assign("d2:zScoreWFA(#{age}, 10, 'male')")
+
+        val effects = evaluateAll(Rule("true", listOf(action), "rule"))
+
+        assertEquals(2, effects.size)
+        assertEquals(RuleErrorKind.INVALID_ARGUMENT, effects[0].error?.kind)
+        assertEquals(RuleAction.ERROR, effects[0].ruleAction.type)
+        assertEquals(RuleEffect("rule", action, null), effects[1])
+    }
+
+    @Test
+    fun shouldKeepOtherActionsInOrderWhenAssignExpressionRejectsItsInput() {
+        val a1 = assign("'one'", "f1")
+        val a2 = assign("d2:zScoreWFA(#{age}, 10, 'male')", "f2")
+        val a3 = assign("'three'", "f3")
+
+        val effects = evaluateAll(Rule("true", listOf(a1, a2, a3), "rule"))
+
+        assertEquals(listOf(a1.type, RuleAction.ERROR, a2.type, a3.type), effects.map { it.ruleAction.type })
+        assertEquals(listOf("one", effects[1].data, null, "three"), effects.map { it.data })
+        assertEquals(listOf(a1, a2, a2, a3), listOf(effects[0].ruleAction, effects[1].error?.failedAction, effects[2].ruleAction, effects[3].ruleAction))
+    }
+
+    @Test
+    fun shouldAssignEmptyValueToFieldWhenAssignExpressionIsInvalid() {
+        val action = assign("#{nope} + 1")
+
+        val effects = evaluateAll(Rule("true", listOf(action), "rule"))
+
+        assertEquals(2, effects.size)
+        assertEquals(RuleErrorKind.EXPRESSION, effects[0].error?.kind)
+        assertEquals(RuleEffect("rule", action, null), effects[1])
+    }
+
+    @Test
+    fun shouldAssignEmptyValueToAssignTargetsWhenRuleConditionRaisesAnError() {
+        val assignAction = assign("'value'", "f1")
+        val displayAction = RuleAction("'text'", "DISPLAYTEXT", mapOf("content" to "content", "location" to "feedback"))
+
+        val effects = evaluateAll(Rule("d2:zScoreWFA(#{age}, 10, 'male') > 0", listOf(assignAction, displayAction), "rule"))
+
+        assertEquals(2, effects.size)
+        assertEquals(RuleErrorSource.RULE_CONDITION, effects[0].error?.source)
+        assertEquals(RuleEffect("rule", assignAction, null), effects[1])
+    }
+
+    @Test
+    fun shouldClearVariableForSubsequentRulesWhenRuleConditionRaisesAnError() {
+        val assignText = RuleAction("'value'", RuleAction.ASSIGN, mapOf("content" to "#{text}"))
+        val stale = assign("'stale'", "f2")
+
+        val effects =
+            evaluateAll(
+                Rule("#{nope}", listOf(assignText), "r1", priority = 1),
+                Rule("d2:hasValue(#{text})", listOf(stale), "r2", priority = 2),
+            )
+
+        assertEquals(2, effects.size)
+        assertEquals(RuleErrorSource.RULE_CONDITION, effects[0].error?.source)
+        assertEquals("de_text", effects[1].ruleAction.field())
+        assertNull(effects[1].data)
+        assertNull(effects[1].error)
+    }
+
+    @Test
+    fun shouldNotAssignWhenAssignIsMalformed() {
+        val effect = evaluateAll(Rule("true", listOf(RuleAction("d2:zScoreWFA(#{age}, 10, 'male')", RuleAction.ASSIGN)), "rule")).single()
+
+        assertEquals(RuleErrorKind.CONFIGURATION, effect.error?.kind)
+    }
+
+    @Test
+    fun shouldClearVariableForSubsequentRulesWhenAssignExpressionRejectsItsInput() {
+        val clearText = RuleAction("d2:zScoreWFA(#{age}, 10, 'male')", RuleAction.ASSIGN, mapOf("content" to "#{text}"))
+        val stale = assign("'stale'", "f2")
+
+        val effects =
+            evaluateAll(
+                Rule("true", listOf(clearText), "r1", priority = 1),
+                Rule("d2:hasValue(#{text})", listOf(stale), "r2", priority = 2),
+            )
+
+        assertEquals(2, effects.size)
+        assertEquals(RuleErrorKind.INVALID_ARGUMENT, effects[0].error?.kind)
+        assertEquals(RuleAction.ASSIGN, effects[1].ruleAction.type)
+        assertEquals("de_text", effects[1].ruleAction.field())
+        assertNull(effects[1].data)
+        assertNull(effects[1].error)
+    }
+
+    @Test
+    fun shouldReturnErrorWithEmptyAssignFromSingleTargetEvaluation() {
+        val action = assign("d2:zScoreWFA(#{age}, 10, 'male')")
+
+        val effects = RuleEngine.getInstance().evaluate(event, null, emptyList(), context(Rule("true", listOf(action), "rule")))
+
+        assertEquals(2, effects.size)
+        assertEquals(RuleErrorKind.INVALID_ARGUMENT, effects[0].error?.kind)
+        assertEquals(RuleEffect("rule", action, null), effects[1])
     }
 }

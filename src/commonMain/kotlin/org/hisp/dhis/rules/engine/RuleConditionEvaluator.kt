@@ -33,34 +33,6 @@ internal class RuleConditionEvaluator(
     }
 
     /**
-     * Returns the effects of a single-target evaluation. The error effects of failed rule
-     * conditions and actions are only returned when [includeErrorEffects] is set; the effects of
-     * the actions that did not fail are returned either way.
-     */
-    fun getRuleEffects(
-        targetType: TrackerObjectType,
-        targetUid: String,
-        valueMap: MutableMap<String, VariableValue>,
-        supplementaryMap: Map<String, List<String>>,
-        rules: List<Rule>,
-        attributeType: AttributeType,
-        includeErrorEffects: Boolean = false,
-    ): List<RuleEffect> {
-        val ruleEvaluationResults =
-            getRuleEvaluationResults(
-                targetType,
-                targetUid,
-                valueMap,
-                supplementaryMap,
-                rules,
-                attributeType,
-            )
-        return ruleEvaluationResults
-            .flatMap { result -> result.ruleEffects }
-            .filter { effect -> includeErrorEffects || effect.error == null }
-    }
-
-    /**
      * [hasEnrollmentPass] tells this pass whether the surrounding execution also evaluates
      * the enrollment, which owns the effects for assignments to attribute-backed variables;
      * when it does not (single-target evaluation, executions without an enrollment), the
@@ -78,6 +50,7 @@ internal class RuleConditionEvaluator(
         val ruleEvaluationResults: MutableList<RuleEvaluationResult> = ArrayList()
         for (rule in rules) {
             log.fine("Evaluating programrule: " + rule.name)
+            val actions = if (attributeType == AttributeType.DATA_ELEMENT) rule.actionsForDataElement else rule.actionsForEnrollment
             try {
                 val ruleEffects: MutableList<RuleEffect> = ArrayList()
                 if (process(
@@ -86,7 +59,7 @@ internal class RuleConditionEvaluator(
                         supplementaryMap,
                     ).toBoolean()
                 ) {
-                    for (action in if (attributeType == AttributeType.DATA_ELEMENT) rule.actionsForDataElement else rule.actionsForEnrollment) {
+                    for (action in actions) {
                         try {
                             // Assignments to program rule variables mutate the value map for
                             // subsequent rules; when the variable is backed by a data element or
@@ -119,8 +92,11 @@ internal class RuleConditionEvaluator(
                                 is AssignTarget.Field, null -> ruleEffects.add(create(rule, action, valueMap, supplementaryMap))
                             }
                         } catch (e: Exception) {
-                            // the error effect takes the place of the failed action's effect
+                            // the error effect, followed by the effect clearing the target of a failed
+                            // ASSIGN, takes the place of the failed action's effect
                             ruleEffects.add(errorEffect(rule, ruleError(rule, action, e, targetType, targetUid)))
+                            emptyAssignEffect(rule, action, valueMap, attributeType, hasEnrollmentPass)
+                                ?.let { ruleEffects.add(it) }
                         }
                     }
                     ruleEvaluationResults.add(evaluatedResult(rule, ruleEffects))
@@ -128,7 +104,10 @@ internal class RuleConditionEvaluator(
                     ruleEvaluationResults.add(notEvaluatedResult(rule))
                 }
             } catch (e: Exception) {
-                ruleEvaluationResults.add(errorRule(rule, ruleError(rule, null, e, targetType, targetUid)))
+                // whether the rule applies is unknown, so the targets of its ASSIGN actions are cleared
+                val emptyAssignEffects =
+                    actions.mapNotNull { emptyAssignEffect(rule, it, valueMap, attributeType, hasEnrollmentPass) }
+                ruleEvaluationResults.add(errorRule(rule, ruleError(rule, null, e, targetType, targetUid), emptyAssignEffects))
             }
         }
         for ((rule, _, evaluatedAs) in ruleEvaluationResults) {
@@ -254,6 +233,37 @@ internal class RuleConditionEvaluator(
         val effectAction = ruleAction.withAssignBacking(variable.field, backingType.name)
         return RuleEffect(rule.uid, effectAction, if (data.isNullOrEmpty()) null else data)
     }
+
+    /**
+     * Assigns an empty value to the target of an ASSIGN [ruleAction] that could not be evaluated,
+     * because either its expression or the condition of its rule raised an error (e.g.
+     * `d2:zScoreWFA` with an age that is not in the WHO tables). There is no value to assign, so
+     * the value previously assigned to the target is stale: subsequent rules see an empty value and
+     * the returned effect tells the client to clear the data element or attribute, just like an
+     * expression that evaluates to an empty value.
+     *
+     * Returns null when [ruleAction] is not an ASSIGN or when no effect is emitted for its target
+     * (see [createVariableAssignEffect]).
+     */
+    private fun emptyAssignEffect(
+        rule: Rule,
+        ruleAction: RuleAction,
+        valueMap: MutableMap<String, VariableValue>,
+        attributeType: AttributeType,
+        hasEnrollmentPass: Boolean,
+    ): RuleEffect? =
+        when (val target = ruleAction.assignTarget()) {
+            is AssignTarget.Variable -> {
+                updateValueMap(target.name, VariableValue(ValueType.STRING, null, listOf(), null), valueMap)
+                ruleVariablesByName[target.name]
+                    ?.let { createVariableAssignEffect(rule, ruleAction, it, null, attributeType, hasEnrollmentPass) }
+            }
+            is AssignTarget.Field -> {
+                updateValueMap(target.field, VariableValue(ValueType.STRING, null, listOf(), null), valueMap)
+                RuleEffect(rule.uid, ruleAction, null)
+            }
+            is AssignTarget.Invalid, null -> null
+        }
 
     private fun updateValueMap(
         variable: String,
